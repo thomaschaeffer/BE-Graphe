@@ -25,12 +25,37 @@ public class Path {
      * @return A path that goes through the given list of nodes.
      * @throws IllegalArgumentException If the list of nodes is not valid, i.e. two
      *         consecutive nodes in the list are not connected in the graph.
-     * @deprecated Need to be implemented.
      */
     public static Path createFastestPathFromNodes(Graph graph, List<Node> nodes)
             throws IllegalArgumentException {
         List<Arc> arcs = new ArrayList<Arc>();
-        // TODO:
+        Node node;
+
+        if (nodes.size() == 1) {
+            return new Path(graph, nodes.get(0));
+        }
+
+        for (int i = 0; i < nodes.size() - 1; i++) {
+            node = nodes.get(i + 1);
+
+            double fastTime = Double.MAX_VALUE;
+            Arc fastArc = null;
+
+            for (Arc arc : nodes.get(i).getSuccessors()) {
+                if (node.equals(arc.getDestination())) {
+                    if (arc.getMinimumTravelTime() < fastTime) {
+                        fastTime = arc.getMinimumTravelTime();
+                        fastArc = arc;
+                    }
+                }
+            }
+            if (fastArc == null) {
+                throw new IllegalArgumentException("List of nodes not valid.");
+            }
+            else {
+                arcs.add(fastArc);
+            }
+        }
         return new Path(graph, arcs);
     }
 
@@ -43,12 +68,37 @@ public class Path {
      * @return A path that goes through the given list of nodes.
      * @throws IllegalArgumentException If the list of nodes is not valid, i.e. two
      *         consecutive nodes in the list are not connected in the graph.
-     * @deprecated Need to be implemented.
      */
     public static Path createShortestPathFromNodes(Graph graph, List<Node> nodes)
             throws IllegalArgumentException {
         List<Arc> arcs = new ArrayList<Arc>();
-        // TODO:
+        Node node;
+
+        if (nodes.size() == 1) {
+            return new Path(graph, nodes.get(0));
+        }
+
+        for (int i = 0; i < nodes.size() - 1; i++) {
+            node = nodes.get(i + 1);
+
+            float shortDist = Float.MAX_VALUE;
+            Arc shortArc = null;
+
+            for (Arc arc : nodes.get(i).getSuccessors()) {
+                if (node.equals(arc.getDestination())) {
+                    if (arc.getLength() < shortDist) {
+                        shortDist = arc.getLength();
+                        shortArc = arc;
+                    }
+                }
+            }
+            if (shortArc == null) {
+                throw new IllegalArgumentException("List of nodes not valid.");
+            }
+            else {
+                arcs.add(shortArc);
+            }
+        }
         return new Path(graph, arcs);
     }
 
@@ -184,22 +234,37 @@ public class Path {
      * </ul>
      *
      * @return true if the path is valid, false otherwise.
-     * @deprecated Need to be implemented.
      */
     public boolean isValid() {
-        // TODO:
-        return false;
+        boolean valid = false;
+        if (this.isEmpty())
+            return true;
+        if (this.arcs.isEmpty() && size() == 1)
+            return true;
+        if (this.origin == this.arcs.get(0).getOrigin()) {
+            valid = true;
+            for (int i = 0; i < this.arcs.size() - 1; i++) {
+                if (this.arcs.get(i).getDestination() != this.arcs.get(i + 1)
+                        .getOrigin())
+                    valid = false;
+            }
+        }
+        return valid;
     }
 
     /**
      * Compute the length of this path (in meters).
      *
      * @return Total length of the path (in meters).
-     * @deprecated Need to be implemented.
      */
     public float getLength() {
-        // TODO:
-        return 0;
+
+        float distanceMeter = 0.0f;
+
+        for (Arc arc : this.arcs) {
+            distanceMeter += arc.getLength();
+        }
+        return distanceMeter;
     }
 
     /**
@@ -208,11 +273,14 @@ public class Path {
      * @param speed Speed to compute the travel time.
      * @return Time (in seconds) required to travel this path at the given speed (in
      *         kilometers-per-hour).
-     * @deprecated Need to be implemented.
      */
     public double getTravelTime(double speed) {
-        // TODO:
-        return 0;
+        double time = 0;
+
+        for (Arc arc : this.arcs) {
+            time += arc.getTravelTime(speed);
+        }
+        return time;
     }
 
     /**
@@ -220,11 +288,14 @@ public class Path {
      * every arc.
      *
      * @return Minimum travel time to travel this path (in seconds).
-     * @deprecated Need to be implemented.
      */
     public double getMinimumTravelTime() {
-        // TODO:
-        return 0;
+        double time = 0;
+
+        for (Arc arc : this.arcs) {
+            time += arc.getMinimumTravelTime();
+        }
+        return time;
     }
 
 }
