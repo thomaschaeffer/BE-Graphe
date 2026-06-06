@@ -1,5 +1,7 @@
 package org.insa.graphs.gui.simple;
 
+import java.io.IOException;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.io.BufferedInputStream;
@@ -9,14 +11,24 @@ import java.io.FileInputStream;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
+import org.insa.graphs.algorithm.ArcInspector;
+import org.insa.graphs.algorithm.shortestpath.DijkstraAlgorithm;
+import org.insa.graphs.algorithm.shortestpath.ShortestPathAlgorithm;
+import org.insa.graphs.algorithm.shortestpath.ShortestPathData;
+import org.insa.graphs.algorithm.shortestpath.ShortestPathSolution;
 import org.insa.graphs.gui.drawing.Drawing;
 import org.insa.graphs.gui.drawing.components.BasicDrawing;
 import org.insa.graphs.model.Graph;
+import org.insa.graphs.model.GraphStatistics;
 import org.insa.graphs.model.Path;
 import org.insa.graphs.model.io.BinaryGraphReader;
+import org.insa.graphs.model.io.BinaryPathReader;
 import org.insa.graphs.model.io.GraphReader;
 import org.insa.graphs.model.io.PathReader;
 
+
+import org.insa.graphs.algorithm.AbstractInputData.Mode;
+import org.insa.graphs.model.Arc;
 public class Launch {
 
     /**
@@ -68,7 +80,8 @@ public class Launch {
         drawing.drawGraph(graph);
 
         // TODO: create a path reader
-        try (final PathReader pathReader = null) {
+        try (final PathReader pathReader = new BinaryPathReader(new DataInputStream(
+                new BufferedInputStream(new FileInputStream(pathName))))) {
 
             // read the path
             path = pathReader.readPath(graph);
@@ -76,6 +89,39 @@ public class Launch {
 
         // draw the path on the drawing
         drawing.drawPath(path);
+
+
+
+        ShortestPathData data= new ShortestPathData(graph,path.getOrigin(),path.getDestination(), new ArcInspector() {
+                    @Override
+        public boolean isAllowed(Arc arc) {
+            return true;
+        }
+
+        @Override
+        public double getCost(Arc arc) {
+            return arc.getLength();
+        }
+
+        @Override
+        public int getMaximumSpeed() {
+            return GraphStatistics.NO_MAXIMUM_SPEED;
+        }
+
+        @Override
+        public Mode getMode() {
+            return Mode.LENGTH;
+        }
+        });
+
+        DijkstraAlgorithm pathTest = new DijkstraAlgorithm (data);
+
+        ShortestPathSolution pathResolve = pathTest.doRun();
+
+        drawing.drawPath(pathResolve.getPath());
+
+
+
     }
 
 }

@@ -134,7 +134,21 @@ public class BinaryHeap<E extends Comparable<E>> implements PriorityQueue<E> {
 
     @Override
     public void remove(E x) throws ElementNotFoundException {
-        // TODO:
+
+        int indiceRemove = this.array.indexOf(x);
+        if ((indiceRemove == -1)) {
+            throw new ElementNotFoundException(x);
+        }
+        else if ((indiceRemove >= this.currentSize)) {
+            throw new ElementNotFoundException(x);
+        }
+        E lastItem = this.array.get(--this.currentSize);
+
+        this.arraySet(indiceRemove, lastItem);
+        this.percolateUp(indiceRemove);
+        int indiceMove = this.array.indexOf(lastItem);
+        this.percolateDown(indiceMove);
+
     }
 
     @Override

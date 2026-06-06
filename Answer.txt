@@ -1,0 +1,19 @@
+BE Graphes - Vérification de chemins
+
+1) Le graphe est représenté sous forme de liste d'adjacence.
+
+TODO: Pour le TP suivant, préparez un diagramme UML très synthétique des classes Graph, Node, Path, Arcs, et RoadInformation (uniquement avec les attributs importants).
+Dessinez-le à la main ou avec un outil ad-hoc, par exemple yuml.me (ou autre).
+Commencez maintenant, afin d'avoir une vision claire des relations entre les classes du package graph. 
+
+BE Graphes - Plus court chemin
+
+1)primitive du tas : Enfiler, Defiler, Construction, 
+
+2) on utilise un tas car cela permet de trouver la distance suivante minimale avec un coût le plus petit possible
+a l'initialisation le tas ne contient que le sommet
+complexité sans le tas : 𝑂 ((𝑛 + 𝑚 )𝑛^2)    avec le tas : 𝑂 ((𝑛 + 𝑚 )log (𝑛))
+
+BE Graphes - Plus court chemin
+
+TODO: Lors de l'agorithme de Dijkstra, l'étape de sélection d'un sommet de cout minimal doit se baser sur un tas. Savez-vous pourquoi ?
